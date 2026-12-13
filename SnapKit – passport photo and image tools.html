@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SnapKit – passport photo maker and image tools</title>
+<meta name="claude:search" content="SnapKit is a set of free photo tools that run in the browser. Make passport size photos with a custom background colour, compress images to a target size in KB, and convert images to PDF, JPG, PNG, WebP, DOCX or TXT. Colourful sticker style design.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--paper:#fff7e8;--ink:#1d1445;--card:#fff;--mut:#5b5380;--pink:#ff4d8d;--yel:#ffc933;--teal:#12c2a9;--vio:#8a6cff;--blue:#2f9bff;--on:#1d1445;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#150f33;--ink:#fff1d6;--card:#221a4d;--mut:#bdb4e6}}
+:root[data-theme="dark"]{--paper:#150f33;--ink:#fff1d6;--card:#221a4d;--mut:#bdb4e6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--yel) 35%,transparent),transparent 28%),radial-gradient(circle at 95% 10%,color-mix(in srgb,var(--pink) 25%,transparent),transparent 30%),radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--teal) 22%,transparent),transparent 35%)}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+.logo{font-weight:800;font-size:2rem;letter-spacing:-.03em;margin:0}
+.logo span:nth-child(1){color:var(--pink)}.logo span:nth-child(2){color:var(--yel)}.logo span:nth-child(3){color:var(--teal)}.logo span:nth-child(4){color:var(--blue)}.logo span:nth-child(5){color:var(--vio)}.logo span:nth-child(6){color:var(--pink)}.logo span:nth-child(7){color:var(--yel)}.logo span:nth-child(8){color:var(--teal)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 16px;border:3px solid var(--ink);border-radius:99px;background:var(--card);transition:transform .15s}
+nav a:hover{transform:translateY(-2px)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+nav a.on{color:var(--on);box-shadow:3px 3px 0 var(--ink)}
+#t-passport.on{background:var(--pink)}#t-compress.on{background:var(--teal)}#t-convert.on{background:var(--vio)}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 20px;max-width:60ch}
+.view[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:18px}
+.card h3{margin:0 0 10px;font-size:1.1rem}
+.drop{display:block;text-align:center;border:3px dashed var(--ink);border-radius:20px;padding:34px 16px;cursor:pointer;background:var(--card);font-weight:600;transition:background .15s,transform .15s}
+.drop:hover,.drop.hot{transform:scale(1.015)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop small{display:block;color:var(--mut);font-weight:400}
+#d1{background:color-mix(in srgb,var(--pink) 22%,var(--card))}#d2{background:color-mix(in srgb,var(--teal) 22%,var(--card))}#d3{background:color-mix(in srgb,var(--vio) 22%,var(--card))}
+label.f{display:block;font-weight:600;margin:12px 0 4px}
+label.f b{float:right;color:var(--mut);font-weight:400}
+input[type=range]{width:100%;accent-color:var(--pink)}
+input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 10px}
+input[type=color]{width:56px;height:44px;border:3px solid var(--ink);border-radius:12px;padding:2px;background:var(--paper);cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0;transition:transform .15s}
+.sw:hover{transform:scale(1.15) rotate(-6deg)}
+.btn{font:inherit;font-weight:800;color:var(--on);border:3px solid var(--ink);border-radius:14px;padding:11px 18px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;background:var(--yel)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.pk{background:var(--pink)}.btn.tl{background:var(--teal)}.btn.vl{background:var(--vio)}.btn.bl{background:var(--blue)}
+.chip{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
+.chip:hover{background:var(--yel);color:var(--on)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px}
+.chk input{width:20px;height:20px;accent-color:var(--pink)}
+canvas,.pv{max-width:100%;height:auto;display:block;border-radius:10px;border:3px solid var(--ink);background:repeating-conic-gradient(#d9d4ea 0 25%,#fff 0 50%) 0 0/16px 16px}
+#src{cursor:crosshair;margin:auto}
+.stage{position:relative;max-width:300px;margin:6px auto 0;transform:rotate(-1.5deg)}
+.stage canvas{width:100%}
+.guide{position:absolute;left:22%;right:22%;top:12%;bottom:30%;border:3px dashed rgba(255,255,255,.9);mix-blend-mode:difference;border-radius:50%;pointer-events:none}
+.note{color:var(--mut);font-size:.9rem;margin:8px 0 0}
+.stat{font-weight:800;font-size:1.3rem}
+.list{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:99px;font-weight:600;transition:transform .25s;z-index:9;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1 class="logo" aria-label="SnapKit"><span>S</span><span>n</span><span>a</span><span>p</span><span>K</span><span>i</span><span>t</span><span>.</span></h1>
+<nav><a id="t-passport" href="#passport">Passport photo</a><a id="t-compress" href="#compress">Compress and resize</a><a id="t-convert" href="#convert">Convert and PDF</a></nav>
+</header>
+
+<section class="view" id="v-passport">
+<h2>Passport photos in a minute</h2>
+<p class="sub">Upload a photo taken against a plain wall. Pick a background colour, fit the crop, and download it as JPG, PDF, DOCX and more. Your photo never leaves your device.</p>
+<label class="drop" id="d1"><input type="file" id="pfile" accept="image/*">Drop a photo here or tap to choose<small>JPG, PNG or WebP. Best with a plain light background.</small></label>
+<div id="pwork" hidden style="margin-top:20px" class="grid">
+<div class="card">
+<h3>1. Original (tap the background to pick it)</h3>
+<canvas id="src"></canvas>
+<label class="chk"><input type="checkbox" id="rm" checked>Replace the background</label>
+<label class="f">Sensitivity <b>higher removes more</b></label><input type="range" id="tol" min="5" max="100" value="40">
+<div class="row" style="margin-top:8px"><button class="chip" id="auto">Auto-detect background</button></div>
+<p class="note">Works by colour, so a plain wall gives the cleanest edge. If hair or clothes vanish, lower the sensitivity.</p>
+</div>
+<div class="card">
+<h3>2. Your passport photo</h3>
+<div class="stage"><canvas id="out"></canvas><div class="guide" id="guide"></div></div>
+<label class="f">New background colour</label>
+<div class="row"><input type="color" id="bgc" value="#ffffff" aria-label="Background colour">
+<button class="sw" data-c="#ffffff" style="background:#fff" aria-label="White"></button><button class="sw" data-c="#cfe6ff" style="background:#cfe6ff" aria-label="Light blue"></button><button class="sw" data-c="#e3e3e3" style="background:#e3e3e3" aria-label="Grey"></button><button class="sw" data-c="#d62839" style="background:#d62839" aria-label="Red"></button><button class="sw" data-c="#2f6fd0" style="background:#2f6fd0" aria-label="Blue"></button></div>
+<label class="f" for="size">Photo size</label>
+<select id="size"><option value="35x45">India, UK, EU – 35 × 45 mm</option><option value="51x51">USA – 2 × 2 in (51 × 51 mm)</option><option value="33x48">China – 33 × 48 mm</option><option value="50x70">Canada – 50 × 70 mm</option></select>
+<label class="f">Zoom <b id="zv"></b></label><input type="range" id="zoom" min="100" max="250" value="100">
+<label class="f">Move left or right</label><input type="range" id="px" min="-100" max="100" value="0">
+<label class="f">Move up or down</label><input type="range" id="py" min="-100" max="100" value="0">
+<label class="chk"><input type="checkbox" id="gd" checked>Show face guide</label>
+<label class="f" for="pfmt">Download as</label>
+<select id="pfmt"><option value="jpg">JPG</option><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="pdf">PDF</option><option value="docx">DOCX (Word)</option><option value="txt">TXT (image data)</option></select>
+<div class="row" style="margin-top:14px"><button class="btn pk" id="pdl">Download photo</button><button class="btn bl" id="psheet">Print sheet (4 × 6 in)</button></div>
+<p class="note">The print sheet fills a 4 × 6 in page with copies, ready for a photo lab.</p>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-compress" hidden>
+<h2>Shrink a photo to the size a form asks for</h2>
+<p class="sub">Many exam and job portals want a photo under 20 KB or 50 KB. Set a target and the quality adjusts itself.</p>
+<label class="drop" id="d2"><input type="file" id="cfile" accept="image/*">Drop an image here or tap to choose</label>
+<div id="cwork" hidden style="margin-top:20px" class="grid">
+<div class="card">
+<label class="f" for="cw" style="margin-top:0">Width in pixels <b>blank keeps original</b></label><input type="number" id="cw" min="16" placeholder="e.g. 600">
+<label class="f" for="cf">Format</label><select id="cf"><option value="jpeg">JPG</option><option value="webp">WebP</option><option value="png">PNG</option></select>
+<label class="f">Quality <b id="cqv">80</b></label><input type="range" id="cq" min="5" max="100" value="80">
+<label class="f" for="ct">Target size in KB <b>optional</b></label><input type="number" id="ct" min="2" placeholder="e.g. 50">
+<div class="row" style="margin-top:8px"><button class="chip" data-kb="20">20 KB</button><button class="chip" data-kb="50">50 KB</button><button class="chip" data-kb="100">100 KB</button><button class="chip" data-kb="200">200 KB</button><button class="chip" data-kb="">No target</button></div>
+</div>
+<div class="card">
+<h3>Result</h3><div class="stat" id="cstat"></div>
+<img class="pv" id="cprev" alt="Compressed preview" style="margin:10px 0">
+<button class="btn tl" id="cdl">Download image</button>
+<p class="note" id="cnote"></p>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-convert" hidden>
+<h2>Convert images to PDF, DOCX and more</h2>
+<p class="sub">Choose one image or many. Pick PDF to merge them into a single multi-page file.</p>
+<label class="drop" id="d3"><input type="file" id="vfile" accept="image/*" multiple>Drop images here or tap to choose<small>You can select several at once.</small></label>
+<div id="vwork" hidden style="margin-top:20px" class="card">
+<h3 id="vcount"></h3>
+<ul class="list" id="vlist"></ul>
+<label class="f" for="vfmt">Convert to</label>
+<select id="vfmt"><option value="pdf">PDF (all in one file)</option><option value="jpg">JPG</option><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="docx">DOCX (Word)</option><option value="txt">TXT (image data)</option></select>
+<div class="row" style="margin-top:14px"><button class="btn vl" id="vgo">Convert and download</button></div>
+</div>
+</section>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let DL=null;
+try{window.claude&&claude.use('downloads').then(d=>{DL=d},()=>{})}catch(e){}
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
+const loadImg=f=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const base=n=>(n||'photo').replace(/\.[^.]+$/,'')||'photo';
+const kb=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB';
+const flat=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);return c};
+async function saveFile(blob,name){
+ if(!DL){toast('Downloads are not available in this view');return false}
+ try{await DL.save({filename:name,data:blob});toast('Saved '+name);return true}
+ catch(e){toast(e&&e.code==='declined'?'Download cancelled':'Could not save the file');return false}
+}
+/* ---------- file builders ---------- */
+async function makeDocx(c,mw,mh){
+ const k=Math.min(1,170/mw),E=v=>Math.round(v*k*36000),X=E(mw),Y=E(mh),Z=new JSZip();
+ const R='http://schemas.openxmlformats.org/';
+ Z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+ Z.file('_rels/.rels',`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+ Z.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/image" Target="media/p.jpg"/></Relationships>`);
+ Z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="${R}wordprocessingml/2006/main" xmlns:wp="${R}drawingml/2006/wordprocessingDrawing" xmlns:a="${R}drawingml/2006/main" xmlns:pic="${R}drawingml/2006/picture" xmlns:r="${R}officeDocument/2006/relationships"><w:body><w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${X}" cy="${Y}"/><wp:docPr id="1" name="Photo"/><a:graphic><a:graphicData uri="${R}drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="p.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${X}" cy="${Y}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ Z.file('word/media/p.jpg',await blobOf(c,'image/jpeg',.95));
+ return Z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function makeFile(c,fmt,mw,mh){
+ if(fmt==='png')return blobOf(c,'image/png');
+ if(fmt==='webp')return blobOf(c,'image/webp',.95);
+ if(fmt==='jpg'||fmt==='jpeg')return blobOf(c,'image/jpeg',.95);
+ if(fmt==='pdf'){const p=new jspdf.jsPDF({unit:'mm',format:[mw,mh],orientation:mw>mh?'l':'p'});p.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,mw,mh);return p.output('blob')}
+ if(fmt==='docx')return makeDocx(c,mw,mh);
+ return new Blob(['Image data as a base64 data URL:\n'+c.toDataURL('image/jpeg',.9)],{type:'text/plain'});
+}
+const pxmm=p=>p*25.4/96;
+/* ---------- passport ---------- */
+const src=$('#src'),sx=src.getContext('2d',{willReadFrequently:true}),out=$('#out'),ox=out.getContext('2d');
+const P={img:null,ref:null,cut:null,name:'photo'};let raf;
+const sched=f=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(f)};
+$('#pfile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{P.img=await loadImg(f)}catch(x){toast('That file is not a readable image');return}
+ const k=Math.min(1,1000/Math.max(P.img.width,P.img.height));
+ src.width=Math.round(P.img.width*k);src.height=Math.round(P.img.height*k);
+ sx.drawImage(P.img,0,0,src.width,src.height);P.ref=null;P.name=base(f.name);
+ $('#pwork').hidden=false;cut();
+};
+function cut(){
+ if(!P.img)return;
+ const W=src.width,H=src.height,d=sx.getImageData(0,0,W,H).data;
+ let r,g,b;
+ if(P.ref)[r,g,b]=P.ref;else{r=g=b=0;[0,W-1,(H-1)*W,H*W-1].forEach(p=>{r+=d[p*4];g+=d[p*4+1];b+=d[p*4+2]});r/=4;g/=4;b/=4}
+ const t=+$('#tol').value*2.5,t2=t*t,bg=new Uint8Array(W*H),st=[];
+ const push=i=>{if(bg[i])return;const q=i*4,a=d[q]-r,e=d[q+1]-g,c=d[q+2]-b;if(a*a+e*e+c*c<=t2){bg[i]=1;st.push(i)}};
+ for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}
+ for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+ while(st.length){const i=st.pop(),x=i%W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<W*(H-1))push(i+W)}
+ const o=new ImageData(new Uint8ClampedArray(d),W,H),od=o.data;
+ for(let i=0;i<W*H;i++){
+  if(bg[i])od[i*4+3]=0;
+  else{const x=i%W;if((x>0&&bg[i-1])||(x<W-1&&bg[i+1])||(i>=W&&bg[i-W])||(i<W*(H-1)&&bg[i+W]))od[i*4+3]=110}
+ }
+ const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(o,0,0);P.cut=c;render();
+}
+const mm=()=>$('#size').value.split('x').map(Number);
+function render(){
+ if(!P.img)return;
+ const [mw,mh]=mm(),w=Math.round(mw*300/25.4),h=Math.round(mh*300/25.4);
+ out.width=w;out.height=h;ox.fillStyle=$('#bgc').value;ox.fillRect(0,0,w,h);
+ const im=$('#rm').checked?P.cut:src,s=Math.max(w/im.width,h/im.height)*$('#zoom').value/100,dw=im.width*s,dh=im.height*s;
+ ox.imageSmoothingQuality='high';
+ ox.drawImage(im,(w-dw)/2+$('#px').value*w/200,(h-dh)/2+$('#py').value*h/200,dw,dh);
+ $('#zv').textContent=$('#zoom').value+'%';$('#guide').hidden=!$('#gd').checked;
+}
+$('#tol').oninput=()=>sched(cut);
+['bgc','size','zoom','px','py','rm','gd'].forEach(i=>$('#'+i).addEventListener('input',()=>sched(render)));
+$$('.sw').forEach(b=>b.onclick=()=>{$('#bgc').value=b.dataset.c;render()});
+src.onclick=e=>{const r=src.getBoundingClientRect(),x=Math.min(src.width-1,Math.floor((e.clientX-r.left)*src.width/r.width)),y=Math.min(src.height-1,Math.floor((e.clientY-r.top)*src.height/r.height)),p=sx.getImageData(x,y,1,1).data;P.ref=[p[0],p[1],p[2]];cut();toast('Background colour picked')};
+$('#auto').onclick=()=>{P.ref=null;cut();toast('Using the corner colours')};
+$('#pdl').onclick=async()=>{const f=$('#pfmt').value,[mw,mh]=mm();saveFile(await makeFile(out,f,mw,mh),`${P.name}-passport.${f}`)};
+$('#psheet').onclick=async()=>{
+ const [mw,mh]=mm(),w=Math.round(mw*300/25.4),h=Math.round(mh*300/25.4),g=24,c=document.createElement('canvas');
+ c.width=1200;c.height=1800;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1800);
+ const cols=Math.max(1,Math.floor((1200-g)/(w+g))),rows=Math.max(1,Math.floor((1800-g)/(h+g))),ox0=(1200-(cols*w+(cols-1)*g))/2,oy0=(1800-(rows*h+(rows-1)*g))/2;
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)x.drawImage(out,ox0+i*(w+g),oy0+j*(h+g));
+ const f=$('#pfmt').value;saveFile(await makeFile(c,f,101.6,152.4),`${P.name}-print-sheet.${f}`);
+};
+/* ---------- compress ---------- */
+const C={img:null,file:null,blob:null,url:null};let ct;
+$('#cfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{C.img=await loadImg(f)}catch(x){toast('That file is not a readable image');return}C.file=f;$('#cwork').hidden=false;$('#cw').placeholder=C.img.width+' (original)';run()};
+async function run(){
+ if(!C.img)return;
+ const w=Math.max(16,Math.round(+$('#cw').value||C.img.width)),h=Math.max(1,Math.round(C.img.height*w/C.img.width)),c=flat(C.img,w,h),f=$('#cf').value,t='image/'+f,tg=+$('#ct').value;
+ let b,note='';
+ if(tg&&f!=='png'){let lo=.03,hi=.95;for(let i=0;i<9;i++){const m=(lo+hi)/2,x=await blobOf(c,t,m);if(x.size<=tg*1024){b=x;lo=m}else hi=m}
+  if(!b){b=await blobOf(c,t,.03);note='Could not reach '+tg+' KB at this width. Try a smaller width.'}}
+ else{b=await blobOf(c,t,$('#cq').value/100);if(tg)note='PNG ignores the target. Choose JPG or WebP.'}
+ C.blob=b;C.ext=f==='jpeg'?'jpg':f;
+ if(C.url)URL.revokeObjectURL(C.url);C.url=URL.createObjectURL(b);$('#cprev').src=C.url;
+ $('#cstat').textContent=`${kb(C.file.size)} → ${kb(b.size)}  (${w} × ${h})`;$('#cnote').textContent=note;
+}
+const again=()=>{clearTimeout(ct);ct=setTimeout(run,250)};
+['cw','cf','cq','ct'].forEach(i=>$('#'+i).addEventListener('input',()=>{$('#cqv').textContent=$('#cq').value;again()}));
+$$('[data-kb]').forEach(b=>b.onclick=()=>{$('#ct').value=b.dataset.kb;run()});
+$('#cdl').onclick=()=>C.blob&&saveFile(C.blob,`${base(C.file.name)}-compressed.${C.ext}`);
+/* ---------- convert ---------- */
+let V=[];
+$('#vfile').onchange=e=>{V=[...e.target.files];if(!V.length)return;$('#vwork').hidden=false;$('#vcount').textContent=V.length+(V.length>1?' images ready':' image ready');const l=$('#vlist');l.textContent='';V.forEach(f=>{const li=document.createElement('li');li.textContent=f.name+' ('+kb(f.size)+')';l.appendChild(li)})};
+$('#vgo').onclick=async()=>{
+ const fmt=$('#vfmt').value,btn=$('#vgo');btn.disabled=true;toast('Converting…');
+ try{
+  const imgs=[];for(const f of V){const i=await loadImg(f),k=Math.min(1,4000/Math.max(i.width,i.height));imgs.push({n:base(f.name),c:flat(i,Math.round(i.width*k),Math.round(i.height*k))})}
+  if(fmt==='pdf'){
+   let p;imgs.forEach((o,n)=>{const k=Math.min(1,210/pxmm(o.c.width)),w=pxmm(o.c.width)*k,h=pxmm(o.c.height)*k,or=w>h?'l':'p';
+    if(n===0)p=new jspdf.jsPDF({unit:'mm',format:[w,h],orientation:or});else p.addPage([w,h],or);
+    p.addImage(o.c.toDataURL('image/jpeg',.92),'JPEG',0,0,w,h)});
+   await saveFile(p.output('blob'),(imgs.length>1?'merged-images':imgs[0].n)+'.pdf');
+  }else for(const o of imgs){if(!await saveFile(await makeFile(o.c,fmt,pxmm(o.c.width),pxmm(o.c.height)),`${o.n}.${fmt}`))break}
+ }catch(e){toast('Conversion failed. Try a smaller image.')}
+ btn.disabled=false;
+};
+/* ---------- shared ---------- */
+$$('.drop').forEach(z=>{z.ondragover=e=>{e.preventDefault();z.classList.add('hot')};z.ondragleave=()=>z.classList.remove('hot');z.ondrop=e=>{e.preventDefault();z.classList.remove('hot');const i=z.querySelector('input');i.files=e.dataTransfer.files;i.dispatchEvent(new Event('change'))}});
+const views=['passport','compress','convert'];
+function route(){let v=location.hash.slice(1);if(!views.includes(v))v='passport';views.forEach(n=>{$('#v-'+n).hidden=n!==v;$('#t-'+n).classList.toggle('on',n===v)})}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
